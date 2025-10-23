@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}高级服务器监控面板{% endblock %}
+{% block header %}高级服务器监控面板{% endblock %}
+{% block content %}
+    <div class="view-controls">
+        <span>显示/隐藏列:</span>
+        <button class="btn-toggle active" data-column="disk">磁盘</button>
+        <button class="btn-toggle active" data-column="services">服务状态</button>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>服务器名称</th>
+                <th>IP 地址</th>
+                <th>状态</th>
+                <th data-column="cpu">CPU</th>
+                <th data-column="mem">内存</th>
+                <th data-column="disk">磁盘</th>
+                <th data-column="services">服务状态</th>
+            </tr>
+        </thead>
+        <tbody id="server-status-body">
+             <tr><td colspan="7" class="text-muted text-center">正在加载数据...</td></tr>
+        </tbody>
+    </table>
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+{% endblock %}

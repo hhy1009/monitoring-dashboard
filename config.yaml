@@ -1,0 +1,4 @@
+# 配置文件现在只包含非服务器的设置
+alerting:
+  enabled: true
+  recipient_email: "your_email@example.com"

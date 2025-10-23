@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}详情 - {{ server.name }}{% endblock %}
+
+{% block header %}服务器详情: {{ server.name }} ({{ server.ip }}){% endblock %}
+
+{% block content %}
+    <div class="detail-section">
+        <h2>Top 资源消耗进程</h2>
+        <pre><code>{{ server.top_processes }}</code></pre>
+    </div>
+    <div class="detail-section">
+        <h2>当前登录用户</h2>
+        <pre><code>{{ server.logged_in_users }}</code></pre>
+    </div>
+    <a href="{{ url_for('index') }}" class="back-link">&larr; 返回总览面板</a>
+{% endblock %}

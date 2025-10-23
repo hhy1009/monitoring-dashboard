@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}编辑服务器{% endblock %}
+{% block header %}编辑服务器: {{ server.name }}{% endblock %}
+
+{% block content %}
+    <form action="{{ url_for('edit_server', server_id=server.id) }}" method="post" class="admin-form">
+        <div class="form-group">
+            <label for="name">名称</label>
+            <input type="text" id="name" name="name" value="{{ server.name }}" required>
+        </div>
+        <div class="form-group">
+            <label for="ip">IP 地址</label>
+            <input type="text" id="ip" name="ip" value="{{ server.ip }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="services">监控的服务 (用逗号分隔)</label>
+            <input type="text" id="services" name="services" value="{{ server.services_to_monitor }}" placeholder="例如: python,chrome">
+            
+            <button type="button" class="btn btn-secondary" id="discover-btn" style="margin-top: 10px;">
+                <i class="fas fa-search"></i> 自动发现本机进程
+            </button>
+        </div>
+
+        <div class="discover-panel" id="discover-panel">
+            <p>点击下方发现的进程名，可将其自动添加至监控列表：</p>
+            <div class="process-list" id="process-list">
+                </div>
+        </div>
+        <button type="submit" class="btn btn-primary">保存更改</button>
+        <a href="{{ url_for('admin') }}" class="btn btn-secondary">取消</a>
+    </form>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const discoverBtn = document.getElementById('discover-btn');
+    const panel = document.getElementById('discover-panel');
+    const processListDiv = document.getElementById('process-list');
+    const servicesInput = document.getElementById('services');
+
+    // 1. 点击“自动发现”按钮
+    discoverBtn.addEventListener('click', async function() {
+        processListDiv.innerHTML = '正在扫描...';
+        panel.style.display = 'block';
+
+        try {
+            const response = await fetch('/api/discover_processes');
+            const data = await response.json();
+
+            if (data.status === 'success' && data.processes.length > 0) {
+                processListDiv.innerHTML = ''; // 清空
+                data.processes.forEach(name => {
+                    const tag = document.createElement('span');
+                    tag.className = 'process-tag';
+                    tag.textContent = name;
+                    tag.dataset.name = name;
+                    processListDiv.appendChild(tag);
+                });
+            } else {
+                processListDiv.innerHTML = `扫描失败: ${data.message || '未发现进程'}`;
+            }
+        } catch (error) {
+            processListDiv.innerHTML = `扫描出错: ${error}`;
+        }
+    });
+
+    // 2. 点击进程标签
+    processListDiv.addEventListener('click', function(e) {
+        if (e.target.classList.contains('process-tag')) {
+            const processName = e.target.dataset.name;
+            
+            // 获取当前已有的服务，并转为Set来去重
+            const currentServices = new Set(
+                servicesInput.value
+                    .split(',')
+                    .map(s => s.trim()) // 去除空格
+                    .filter(s => s.length > 0) // 去除空字符串
+            );
+            
+            // 添加新服务
+            currentServices.add(processName);
+            
+            // 转回字符串并更新输入框
+            servicesInput.value = Array.from(currentServices).join(',');
+            
+            // 提示用户
+            e.target.style.backgroundColor = '#28a745'; // 变为绿色
+            e.target.style.color = 'white';
+        }
+    });
+});
+</script>
+{% endblock %}
